@@ -128,7 +128,7 @@ function App() {
               ))}
             </div>
           ) : (
-            <p>{shelf ? 'Waiting for a picture' : 'The display has no shelf view'}</p>
+            <p>{shelf ? 'Waiting for a picture' : 'No shelf camera is configured'}</p>
           )}
         </Panel>
         <Panel title="Safety interlock" note={`guard ${guard.state || 'none'}`}>
