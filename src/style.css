@@ -1,0 +1,115 @@
+/* The look of the robot's own display: near-black, amber type, hazard yellow and red. */
+body {
+  margin: 0;
+  background: #050503;
+  color: #ffaa00;
+  font: 15px/1.4 ui-monospace, Menlo, Consolas, monospace;
+  text-transform: uppercase;
+}
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  padding: 12px;
+  border-bottom: 2px solid #664400;
+  font-size: 20px;
+}
+header strong {
+  padding: 6px 16px;
+  color: #050503;
+}
+header small {
+  flex: 1;
+  color: #99660a;
+}
+button {
+  padding: 12px 40px;
+  border: 0;
+  background: #ff3224;
+  color: #050503;
+  font: inherit;
+  font-size: 22px;
+  font-weight: bold;
+  cursor: pointer;
+}
+.banner {
+  margin: 0;
+  padding: 8px 12px;
+  background: #ffcc00;
+  color: #050503;
+  text-transform: none;
+}
+.stale main,
+.stale header > :not(button) {
+  opacity: 0.4;
+}
+main {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+  gap: 12px;
+  padding: 12px;
+}
+section {
+  padding: 10px;
+  border: 1px solid #664400;
+}
+h2 {
+  margin: 0 0 8px;
+  font-size: 13px;
+}
+h2 small {
+  float: right;
+  color: #99660a;
+}
+p {
+  margin: 2px 0;
+}
+.big {
+  font-size: 34px;
+  font-weight: bold;
+}
+.picture {
+  position: relative;
+}
+.picture img {
+  display: block;
+  width: 100%;
+}
+.picture i {
+  position: absolute;
+  box-sizing: border-box;
+  border: 2px solid #ffaa00;
+  outline: 1px solid #050503;
+  font-style: normal;
+  text-shadow: 0 0 3px #050503;
+}
+.picture i.unsure {
+  border: 2px dashed #99660a;
+}
+ol {
+  display: flex;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+li {
+  flex: 1;
+  padding: 14px 4px;
+  border: 2px solid #1f1500;
+  color: #523700;
+  text-align: center;
+}
+li.done {
+  background: #99660a;
+  color: #050503;
+}
+li.active {
+  border-color: #ffcc00;
+  color: #ffcc00;
+}
+li.failed {
+  background: #ff3224;
+  color: #050503;
+}
