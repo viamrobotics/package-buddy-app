@@ -1,0 +1,213 @@
+/* The look of the robot's own display: near-black, amber type, hazard yellow and red. */
+body {
+  margin: 0;
+  background: #050503;
+  color: #ffaa00;
+  font: 15px/1.4 ui-monospace, Menlo, Consolas, monospace;
+  text-transform: uppercase;
+}
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  padding: 12px;
+  border-bottom: 2px solid #664400;
+  font-size: 20px;
+}
+header strong {
+  padding: 6px 16px;
+  color: #050503;
+}
+header small {
+  flex: 1;
+  color: #99660a;
+}
+button {
+  padding: 12px 40px;
+  border: 0;
+  background: #ff3224;
+  color: #050503;
+  font: inherit;
+  font-size: 22px;
+  font-weight: bold;
+  cursor: pointer;
+}
+.banner {
+  margin: 0;
+  padding: 8px 12px;
+  background: #ffcc00;
+  color: #050503;
+  text-transform: none;
+}
+.stale main,
+.stale header > :not(button) {
+  opacity: 0.4;
+}
+main {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(340px, 2fr);
+  gap: 12px;
+  padding: 12px;
+}
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+section {
+  padding: 0 12px 12px;
+  border: 1px solid #664400;
+}
+h2 {
+  margin: 0 -12px 10px;
+  padding: 3px 12px;
+  background: #ffaa00;
+  color: #050503;
+  font-size: 13px;
+}
+h2 small {
+  float: right;
+  font-size: 12px;
+  color: #523700;
+}
+p {
+  margin: 2px 0;
+}
+.big {
+  font-size: 40px;
+  font-weight: bold;
+}
+.picture {
+  position: relative;
+}
+.waiting {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 9;
+  border: 1px dashed #2e2000;
+}
+.picture img {
+  display: block;
+  width: 100%;
+}
+.picture i {
+  position: absolute;
+  font-style: normal;
+  box-sizing: border-box;
+  border: 2px solid #ffaa00;
+  outline: 1px solid #050503;
+}
+.picture i.unsure {
+  border: 2px dashed #99660a;
+}
+.picture b {
+  position: absolute;
+  bottom: 100%;
+  left: -2px;
+  padding: 0 3px;
+  background: #ffaa00;
+  color: #050503;
+  font-size: 11px;
+  font-weight: normal;
+}
+ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.steps {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+}
+.steps li {
+  padding: 6px 10px 10px;
+  border: 2px solid #2e2000;
+  color: #523700;
+  font-size: 17px;
+  font-weight: bold;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.steps small {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 11px;
+  font-weight: normal;
+}
+.steps .done {
+  border-color: #99660a;
+  background: #99660a;
+  color: #050503;
+}
+.steps .active {
+  border-color: #ffcc00;
+  color: #ffcc00;
+}
+.steps .failed {
+  border-color: #ff3224;
+  background: #ff3224;
+  color: #050503;
+}
+table {
+  width: 100%;
+  margin-top: 6px;
+  border-collapse: collapse;
+}
+td {
+  padding: 4px 10px 4px 0;
+  border-top: 1px solid #2e2000;
+  white-space: nowrap;
+}
+td:last-child {
+  padding-right: 0;
+  text-align: right;
+  color: #99660a;
+}
+/* The log takes the height the left column leaves it and scrolls inside. */
+.log {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 220px;
+}
+.scroll {
+  position: relative;
+  flex: 1;
+}
+.events {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+}
+.events li {
+  display: grid;
+  grid-template-columns: auto 1ch minmax(0, 1fr);
+  gap: 10px;
+  padding: 3px 0;
+  border-bottom: 1px solid #1f1500;
+}
+.events time {
+  color: #99660a;
+}
+.events span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+@media (max-width: 1100px) {
+  .steps {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 900px) {
+  main {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .scroll {
+    flex: none;
+    height: 320px;
+  }
+}

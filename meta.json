@@ -1,0 +1,14 @@
+{
+  "$schema": "https://dl.viam.dev/module.schema.json",
+  "module_id": "viam:package-buddy-app",
+  "visibility": "public",
+  "url": "https://github.com/viamrobotics/package-buddy-app",
+  "description": "A browser view of the package-buddy status display, with a STOP button.",
+  "applications": [
+    {
+      "name": "package-buddy",
+      "type": "single_machine",
+      "entrypoint": "dist/index.html"
+    }
+  ]
+}
