@@ -66,3 +66,10 @@ export function boxStyle(box: Box, width: number, height: number) {
     height: pct(box.y_max - box.y_min, height),
   };
 }
+
+// Seconds since the epoch, as a time of day; with the date when it is not today.
+export function clock(at: number, now = Date.now()): string {
+  const when = new Date(at * 1000);
+  const today = when.toDateString() === new Date(now).toDateString();
+  return today ? when.toLocaleTimeString() : when.toLocaleString();
+}

@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { boxStyle, isStale, levelColor, parseScene, request } from './scene';
+import { boxStyle, clock, isStale, levelColor, parseScene, request } from './scene';
 
 const reply = {
   version: 1,
@@ -49,4 +49,10 @@ test('every level has a colour, and an unknown one falls back', () => {
 test('a box scales with the picture it was measured in', () => {
   const box = { x_min: 192, y_min: 108, x_max: 960, y_max: 540, confidence: 0.5 };
   expect(boxStyle(box, 1920, 1080)).toEqual({ left: '10%', top: '10%', width: '40%', height: '40%' });
+});
+
+test('a time from another day carries its date', () => {
+  const noon = new Date(2026, 0, 2, 12).getTime();
+  expect(clock(noon / 1000 - 3600, noon)).toBe(new Date(noon - 3600_000).toLocaleTimeString());
+  expect(clock(noon / 1000 - 86400, noon)).toBe(new Date(noon - 86400_000).toLocaleString());
 });

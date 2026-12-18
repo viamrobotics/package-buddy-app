@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { CameraClient, GenericServiceClient, createRobotClient, type RobotClient } from '@viamrobotics/sdk';
-import { boxStyle, isStale, levelColor, parseScene, request, type Command, type Scene } from './scene';
+import { boxStyle, clock, isStale, levelColor, parseScene, request, type Command, type Scene } from './scene';
 import './style.css';
 
 const SERVICE = 'package-buddy-main';
@@ -27,7 +27,6 @@ function every(ms: number, task: () => Promise<void>) {
   return () => clearInterval(id);
 }
 
-const clock = (at: number) => new Date(at * 1000).toLocaleTimeString();
 const words = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
 function Panel({ title, note, children }: { title: string; note?: string; children: ReactNode }) {
