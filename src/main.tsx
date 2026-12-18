@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { CameraClient, GenericServiceClient, createRobotClient, type RobotClient } from '@viamrobotics/sdk';
-import { boxStyle, clock, isStale, levelColor, parseScene, request, type Command, type Scene } from './scene';
+import { boxStyle, clock, isStale, levelColor, levelMark, parseScene, request, type Command, type Scene } from './scene';
 import './style.css';
 
 const SERVICE = 'package-buddy-main';
@@ -29,9 +29,9 @@ function every(ms: number, task: () => Promise<void>) {
 
 const words = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
-function Panel({ title, note, children }: { title: string; note?: string; children: ReactNode }) {
+function Panel({ title, note, className, children }: { title: string; note?: string; className?: string; children: ReactNode }) {
   return (
-    <section>
+    <section className={className}>
       <h2>
         {title} <small>{note}</small>
       </h2>
@@ -113,61 +113,79 @@ function App() {
       {stale && <p className="banner">STALE: {error ?? 'no answer from the robot for over 5 seconds'}</p>}
       {notice && <p className="banner">{notice}</p>}
       <main>
-        <Panel title="Shelf camera" note={shelf ? `seen ${shelf.seen ?? '--'} // records ${shelf.records ?? '--'}` : ''}>
-          {shelf && picture ? (
-            <div className="picture">
-              <img src={picture.url} alt={`What ${camera} sees`} />
-              {shelf.unsure.map((b, i) => (
-                <i key={`u${i}`} className="unsure" style={boxStyle(b, picture.width, picture.height)} />
+        <div className="column">
+          <Panel title="Shelf camera" note={shelf ? `seen ${shelf.seen ?? '--'} // records ${shelf.records ?? '--'}` : ''}>
+            {shelf && picture ? (
+              <div className="picture">
+                <img src={picture.url} alt={`What ${camera} sees`} />
+                {shelf.unsure.map((b, i) => (
+                  <i key={`u${i}`} className="unsure" style={boxStyle(b, picture.width, picture.height)} />
+                ))}
+                {shelf.packages.map((b, i) => (
+                  <i key={i} style={boxStyle(b, picture.width, picture.height)}>
+                    <b>{b.confidence.toFixed(2)}</b>
+                  </i>
+                ))}
+              </div>
+            ) : (
+              <p className="waiting">{shelf ? 'Waiting for a picture' : 'No shelf camera is configured'}</p>
+            )}
+          </Panel>
+          <Panel title="Sequence" note={run.recipient ? `for ${run.recipient} to pickup ${run.location ?? '?'}` : ''}>
+            <ol className="steps">
+              {scene.steps.map((step, i) => (
+                <li key={step.key} className={step.state}>
+                  <small>{String(i + 1).padStart(2, '0')}</small>
+                  {step.label}
+                </li>
               ))}
-              {shelf.packages.map((b, i) => (
-                <i key={i} style={boxStyle(b, picture.width, picture.height)}>
-                  {b.confidence.toFixed(2)}
-                </i>
-              ))}
-            </div>
-          ) : (
-            <p>{shelf ? 'Waiting for a picture' : 'No shelf camera is configured'}</p>
-          )}
-        </Panel>
-        <Panel title="Safety interlock" note={`guard ${guard.state || 'none'}`}>
-          <p className="big" style={{ color: levelColor(interlock.level) }}>
-            {interlock.state}
-          </p>
-          {guard.reasons.map((reason) => (
-            <p key={reason}>{reason}</p>
-          ))}
-        </Panel>
-        <Panel title="Sequence" note={run.recipient ? `for ${run.recipient} to pickup ${run.location ?? '?'}` : ''}>
-          <ol>
-            {scene.steps.map((step) => (
-              <li key={step.key} className={step.state}>
-                {step.label}
-              </li>
+            </ol>
+          </Panel>
+        </div>
+        <div className="column">
+          <Panel title="Safety interlock" note={`guard ${guard.state || 'none'}`}>
+            <p className="big" style={{ color: levelColor(interlock.level) }}>
+              {interlock.state}
+            </p>
+            {guard.reasons.map((reason) => (
+              <p key={reason}>{reason}</p>
             ))}
-          </ol>
-        </Panel>
-        <Panel title="Deliveries" note={`${scene.delivered_today} today`}>
-          {last ? (
-            <p style={{ color: levelColor(last.ok ? 'ok' : 'err') }}>
-              {clock(last.at)} {last.recipient ?? 'unknown'} {last.ok ? `to pickup ${last.location ?? '?'}` : last.error}
-            </p>
-          ) : (
-            <p>No delivery on record</p>
-          )}
-          {Object.entries(scene.inventory ?? {}).map(([slot, item]) => (
-            <p key={slot}>
-              Pickup {slot}: {item.recipient ?? 'unknown'}, {item.status} since {clock(item.placed_at)}
-            </p>
-          ))}
-        </Panel>
-        <Panel title="Event log" note={`${scene.events.length} entries`}>
-          {scene.events.map((event, i) => (
-            <p key={i} style={{ color: levelColor(event.level) }}>
-              {clock(event.at)} {event.text}
-            </p>
-          ))}
-        </Panel>
+          </Panel>
+          <Panel title="Deliveries" note={`${scene.delivered_today} today`}>
+            {last ? (
+              <p style={{ color: levelColor(last.ok ? 'ok' : 'err') }}>
+                {clock(last.at)} {last.recipient ?? 'unknown'} {last.ok ? `to pickup ${last.location ?? '?'}` : last.error}
+              </p>
+            ) : (
+              <p>No delivery on record</p>
+            )}
+            <table>
+              <tbody>
+                {Object.entries(scene.inventory ?? {}).map(([slot, item]) => (
+                  <tr key={slot}>
+                    <td>Pickup {slot}</td>
+                    <td>{item.recipient ?? 'unknown'}</td>
+                    <td>{item.status}</td>
+                    <td>{clock(item.placed_at)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </Panel>
+          <Panel title="Event log" note={`${scene.events.length} entries`} className="log">
+            <div className="scroll">
+              <ol className="events">
+                {scene.events.map((event, i) => (
+                  <li key={i} style={{ color: levelColor(event.level) }} title={event.text}>
+                    <time>{clock(event.at)}</time>
+                    <b>{levelMark(event.level)}</b>
+                    <span>{event.text}</span>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          </Panel>
+        </div>
       </main>
     </div>
   );

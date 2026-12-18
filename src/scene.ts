@@ -4,7 +4,7 @@
 export const VERSION = 1;
 export const STALE_MS = 5000;
 
-// The one place a level becomes a colour.
+// The one place a level becomes a colour or a mark.
 const LEVEL_COLORS: Record<string, string> = {
   ok: '#50ff78',
   warn: '#ffcc00',
@@ -14,6 +14,8 @@ const LEVEL_COLORS: Record<string, string> = {
   note: '#e8e4d8',
 };
 export const levelColor = (level: string) => LEVEL_COLORS[level] ?? LEVEL_COLORS.info;
+const LEVEL_MARKS: Record<string, string> = { ok: '+', warn: '!', err: 'X' };
+export const levelMark = (level: string) => LEVEL_MARKS[level] ?? '';
 
 export interface Box {
   x_min: number;
@@ -67,9 +69,9 @@ export function boxStyle(box: Box, width: number, height: number) {
   };
 }
 
-// Seconds since the epoch, as a time of day; with the date when it is not today.
+// Seconds since the epoch, as a 24-hour time of day; with the date when it is not today.
 export function clock(at: number, now = Date.now()): string {
   const when = new Date(at * 1000);
-  const today = when.toDateString() === new Date(now).toDateString();
-  return today ? when.toLocaleTimeString() : when.toLocaleString();
+  if (when.toDateString() === new Date(now).toDateString()) return when.toLocaleTimeString([], { hourCycle: 'h23' });
+  return when.toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
 }
